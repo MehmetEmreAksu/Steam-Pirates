@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://art/clouds.gdshader" id="1"]
+
+[sub_resource type="ShaderMaterial" id="Sky"]
+resource_local_to_scene = true
+shader = ExtResource("1")
+
+[node name="Sky" type="ColorRect"]
+material = SubResource("Sky")
+offset_right = 960.0
+offset_bottom = 540.0
+mouse_filter = 2

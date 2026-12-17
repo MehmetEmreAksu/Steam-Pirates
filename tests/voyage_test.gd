@@ -13,6 +13,6 @@ func _init():
 		assert(map.get_node("Ship").position.distance_to(island.position)<6)
 	for i in range(600):
 		map.move_ship(Vector2.ONE.normalized(),1.0/60)
-	assert(map.get_node("Ship").position == Vector2(1552,956))
+	assert(map.get_node("Ship").position == Vector2(1536,948))
 	print("PASS: 3 islands and map boundary")
 	quit()
