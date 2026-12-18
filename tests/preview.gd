@@ -7,8 +7,8 @@ func capture() -> void:
 	root.add_child(scene)
 	for region in ["dawn","ash"]:
 		if region == "ash":
-			scene.flight.position = Vector2(1800,410)
-			scene.flight.steer(scene.flight.position)
+			scene.navigation.flight.position = Vector2(1800,410)
+			scene.navigation.flight.steer(scene.navigation.flight.position)
 		await process_frame
 		await RenderingServer.frame_post_draw
 		var err := root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://.godot/"+region+".png"))

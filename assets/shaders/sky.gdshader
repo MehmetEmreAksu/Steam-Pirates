@@ -21,9 +21,10 @@ void fragment(){
  sky=mix(sky, mix(vec3(.13,.16,.25),vec3(.74,.45,.31),u.y),storm);
  for(int i=0;i<3;i++){
   float l=float(i);
-  vec2 z=(u+scroll*(.00025+l*.00028)+vec2(TIME*(.003+l*.003),l*7.2))*vec2(3.4-l*.56,6.-l);
+  vec2 layer=u+scroll*vec2(.00025+l*.00028,.00008+l*.00007);
+  vec2 z=(layer+vec2(TIME*(.003+l*.003),l*7.2))*vec2(3.4-l*.56,6.-l);
   float f=cloud(z);
-  float h=u.y+f*.56-.74-l*.178;
+  float h=layer.y+f*.56-.74-l*.178;
   float shade=clamp(floor((f*1.28-h*1.5)*7.)/7.,0.,1.);
   vec3 c=mix(vec3(.28,.51,.65),vec3(1.,.94,.77),shade);
   c=mix(c,mix(vec3(.095,.15,.24),vec3(.68,.55,.50),shade),storm);
