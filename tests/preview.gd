@@ -3,7 +3,7 @@ func _initialize() -> void:
 	call_deferred("capture")
 
 func capture() -> void:
-	var scene = load("res://scenes/route.tscn").instantiate()
+	var scene = load("res://scenes/ortho.tscn").instantiate()
 	root.add_child(scene)
 	for region in ["dawn","ash"]:
 		if region == "ash":

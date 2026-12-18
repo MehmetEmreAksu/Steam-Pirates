@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ortho/chart.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ortho/airship.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/ui/route_hud.gd" id="3"]
+[ext_resource type="Shader" path="res://assets/shaders/sky.gdshader" id="4"]
+
+[sub_resource type="ShaderMaterial" id="sky"]
+shader = ExtResource("4")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 3
+background_canvas_max_layer = -1
+ambient_light_source = 2
+ambient_light_color = Color(0.89,0.91,1,1)
+ambient_light_energy = 0.42
+
+[sub_resource type="StandardMaterial3D" id="paint"]
+shading_mode = 0
+albedo_color = Color(1,0.72,0.26,1)
+
+[sub_resource type="TorusMesh" id="ring"]
+material = SubResource("paint")
+inner_radius = 0.28
+outer_radius = 0.39
+
+[node name="Chart" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Background" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Sky" type="ColorRect" parent="Background"]
+material = SubResource("sky")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-43, 43, 0)
+light_color = Color(1,0.88,0.68,1)
+light_energy = 0.68
+shadow_enabled = true
+directional_shadow_max_distance = 75.0
+
+[node name="Camera3D" type="Camera3D" parent="."]
+projection = 1
+size = 15.43
+current = true
+
+[node name="Ship" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Marker" type="MeshInstance3D" parent="."]
+mesh = SubResource("ring")
+
+[node name="HUD" type="Control" parent="."]
+script = ExtResource("3")

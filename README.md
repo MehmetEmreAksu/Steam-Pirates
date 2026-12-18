@@ -1,6 +1,6 @@
 # Steam Pirates
 
-Godot 4.8 • Ana sahne [route.tscn](scenes/route.tscn) • [Proje planı](docs/STEAM_PIRATES_PLAN.md)
+Godot 4.8 • Ortografik deneme [ortho.tscn](scenes/ortho.tscn) • [Proje planı](docs/STEAM_PIRATES_PLAN.md)
 
 Sol tık hedef belirler, sağ tık durdurur. Küçük haritadan uzak hedef seçilebilir. Uçuş testi tests/flight_test.gd dosyasında.
 

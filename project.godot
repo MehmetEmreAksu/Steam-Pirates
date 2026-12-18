@@ -10,8 +10,8 @@ config_version=5
 
 [application]
 
-config/name="Steam Pirates"
-run/main_scene="res://scenes/route.tscn"
+config/name="Steam Pirates - Orthographic"
+run/main_scene="res://scenes/ortho.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [display]
