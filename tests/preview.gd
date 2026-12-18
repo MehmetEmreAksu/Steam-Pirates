@@ -1,0 +1,16 @@
+extends SceneTree
+func _initialize() -> void:
+	call_deferred("capture")
+
+func capture() -> void:
+	var scene = load("res://scenes/route.tscn").instantiate()
+	root.add_child(scene)
+	for region in ["dawn","ash"]:
+		if region == "ash":
+			scene.flight.position = Vector2(1800,410)
+			scene.flight.steer(scene.flight.position)
+		await process_frame
+		await RenderingServer.frame_post_draw
+		var err := root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://.godot/"+region+".png"))
+		assert(err==OK)
+	quit()

@@ -11,13 +11,11 @@ config_version=5
 [application]
 
 config/name="Steam Pirates"
-run/main_scene="res://scenes/voyage.tscn"
+run/main_scene="res://scenes/route.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [display]
 
-window/size/viewport_width=960
-window/size/viewport_height=540
 window/stretch/mode="canvas_items"
 
 [rendering]

@@ -1,6 +1,10 @@
 # Steam Pirates
 
-Godot 4.8 • F5 ile scenes/voyage.tscn açılır.
+Godot 4.8 • Ana sahne [route.tscn](scenes/route.tscn) • [Proje planı](docs/STEAM_PIRATES_PLAN.md)
+
+Sol tık hedef belirler, sağ tık durdurur. Küçük haritadan uzak hedef seçilebilir. Uçuş testi tests/flight_test.gd dosyasında.
+
+## Önceki prototip (scenes/voyage.tscn)
 
 - WASD veya yön tuşlarıyla uç. Adalar üzerinden geçilebilir.
 - Ada merkezine 205 piksel yaklaşınca E ile pazara gir. Şimdilik sadece yer adı ve geri dönüş var.
