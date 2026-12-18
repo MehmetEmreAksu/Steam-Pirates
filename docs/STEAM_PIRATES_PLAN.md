@@ -1,9 +1,35 @@
 # Steam Pirates | Tasarım ve geliştirme planı
 
-**18 Aralık 2026 · Sürüm 0.4 · 3. hafta**  
+**18 Aralık 2026 · Sürüm 0.5 · 3. hafta**  
 Godot 1 Grubu · PC · Godot 4.8 · [Oyun deposu](https://github.com/MehmetEmreAksu/Steam-Pirates)
 
 Her toplantıda önce **Sıradaki deneme** bölümünü okuyun. Deneme bittikten sonra sonucu, sorumluyu ve değişen kararları en alttaki günlüğe ekleyin. Ekip bir öneriyi benimsediğinde durumunu güncelleyin. Yapılacaklar yalnızca oyunda doğrulandıktan sonra işaretlensin.
+
+## Ortografik harita deneyi · 0.5
+
+| Sürüm | Başlangıç | Görev |
+|---|---|---|
+| main | scenes/route.tscn | Katmanlı 2D ana oyun. Mevcut pixel art varlıkları korunur. |
+| prototype/isometric-world | scenes/ortho.tscn | Ayrı Git çalışma ağacında ortografik kamera, üç farklı ada yüksekliği, dönen 3D gemi ve parçacıklarla buhar. |
+
+**2.5D kararı** — Kamera yaklaşık 33° aşağı bakıyor. Perspektif küçülmesi yok. Oynanışta iki koordinat var. Haritadaki (x, y), 3D sahnede (x / 42, 0, y / 42) noktasına dönüşür. Ada yüzeyine tıklama adanın yüksekliğinde hesaplanır. Diğer tıklamalar sabit uçuş düzlemine düşer. Uçuş yüksekliğini oyuncu kontrol etmez.
+
+### Sorumluluklar
+
+- scripts/world/flight.gd hız, hedef ve harita sınırlarını yönetir.
+- scripts/world/navigation.gd liman konumları, yaklaşma noktası, varış ve bölge seçimini tutar. Sahne düğümlerine erişmez.
+- scripts/ui/route_hud.gd mini harita seçimini sinyalle bildirir. Aynı tıklamanın dünyaya geçmesini engeller.
+- scripts/world/route.gd 2D girdi ile görünümü bağlar. landscape.gd arka plan ve adaları, ship_view.gd gemi ve buharı çizer.
+- Deneme dalında scripts/ortho/chart.gd ekran koordinatlarını dönüştürür. airship.gd ve island.gd modelleri, geometry.gd temel şekilleri üretir. Model ve renkler geçicidir.
+
+### Sekiz haftalık kapsam
+
+Dördüncü haftada savaş kurallarını iki koordinatla geliştir. Önce aynı rota üzerinde iki sürümde hedef seçimini, dönüşü ve geminin adalar önünde okunmasını karşılaştır. En fazla bir geliştirme günü ayır. 3D görünüm seçilirse yalnızca o görünümü sürdür. Karar gecikirse 2D ile devam et. Altıncı hafta hedefi değişmedi.
+
+Görünümü daha sonra değiştirmek kamera, efektler, varlıklar ve ekran seçimi için yeniden çalışma gerektirir. Gerçek irtifa eklemek ayrıca rota bulma, çarpışma, düşman kararları, menzil ve kayıt biçimini etkiler. İlk demoda irtifa görsel kalır. Adalar engel oluşturmaz. 3D denemede gemi adaların içinden geçebilir. 3D bulut hacimleri ve serbest irtifa uygulanmadı.
+
+**Doğrulama** — tests/flight_test.gd ve tests/navigation_test.gd ortak uçuş ve varış senaryolarını kapsar. Deneme dalında tests/chart_test.gd üç ada, serbest tıklama, sağ tık ve mini haritayı sınar. tests/preview.gd iki bölgeyi görüntüler. Savaş ve ticaret yeni haritaya henüz bağlanmadı.
+
 
 ## İlk oynanabilir deneme | Gökyüzü rotası
 
@@ -31,7 +57,7 @@ Her toplantıda önce **Sıradaki deneme** bölümünü okuyun. Deneme bittikten
 | Seyahat | İlk tercih | Sol tıkla hedef belirle, yeni tıkla rotayı değiştir, hedefte dur. |
 | Savaş | GDD hedefi | Sıra tabanlı saldırı ve savunma. İlk karşılaşma bire bir. |
 | Buhar | Benimsenen fikir | Silah, savunma ve motor ortak kaynağı kullanır. Sayılar denenecek. |
-| Görsel yön | Teknik tercih | Katmanlı 2D pixel art dünya ve sekiz yönlü gemi. Blender ikinci aşamada kare üretimi için değerlendirilecek. |
+| Görsel yön | Teknik tercih | Katmanlı 2D ana sürüm ile ortografik deneme karşılaştırılacak. |
 | Savaş sunumu | İlk deneme | Haritada serbest konum seçimi. Haritayı durdur, iki gemiye yaklaş, arayüzü aç. Mevcut yandan görünümü yedekte tut. |
 | İlerleme | Kararlaştırıldı | Altıncı haftada tek gemi ve görünür yükseltmeler. İkinci gövde demo sonrasında değerlendirilecek. |
 | Yenilgi | Açık | Öneri olarak son limana dön, gövdeyi onar, kalıcı geliştirmeleri koru. |
@@ -95,7 +121,7 @@ Teslimat sayacı ilk demo için isteğe bağlıdır. Adanın ihtiyacını karş�
 
 ## Teknik sınırlar ve dosya düzeni
 
-18 Aralık'ta incelenen yerel sürüm **624f599**. Harita klavye ile hareket ediyor. Pazar ve savaş ayrı sahneler olarak haritanın üzerine açılıyor. Mevcut duel.gd savaş hesabını sahneden ayırıyor, ancak metin de üretiyor. Aşağıdakiler hedef düzeni gösterir.
+Eski prototip **624f599** (voyage.tscn). Harita klavye ile hareket ediyor. Pazar ve savaş ayrı sahneler olarak haritanın üzerine açılıyor. Mevcut duel.gd savaş hesabını sahneden ayırıyor, ancak metin de üretiyor. Aşağıdakiler hedef düzeni gösterir.
 
 | Sorumluluk | Önerilen yer | Sınır |
 |---|---|---|
@@ -140,5 +166,6 @@ Tarihler 3. haftanın 20 Aralık 2026 Pazar günü bittiği ve haftaların kesin
 | 18.12.2026 | Serbest manevra, tek gemi ve görünür yükseltme seçildi | Üç menzil yalnızca hasar hesabında kullanılır. İlk görsel deneme katmanlı 2D olacak. | Tasarım |
 
 | 18.12.2026 | Harita ve uçuş testleri ana depoya taşındı | Yeni başlangıç sahnesi route.tscn. Önceki sahneler depoda korunuyor. | Yazılım |
+| 0.5 | Seyir kuralları görünümden ayrıldı. Ortografik deneme ayrı dalda. | Her iki sürümde aynı hedef ve varış kuralları kullanılıyor. | Yazılım |
 
 Bir sonraki toplantıda aktif yazılımcıları, görsel üretim sorumlusunu ve her teslimin sahibini kaydedin.
