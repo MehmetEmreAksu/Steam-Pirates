@@ -6,6 +6,7 @@ const Navigation = preload("res://scripts/world/navigation.gd")
 const Flight = preload("res://scripts/world/flight.gd")
 const MAP_SIZE := Vector2(170, 66)
 const GOLD := Color("ffcd75")
+var threat := Vector2.ZERO
 var model: Navigation
 
 func _ready() -> void:
@@ -40,10 +41,12 @@ func _draw() -> void:
 	draw_polyline(points, Color("a2b2b7"), 1.5)
 	for point in points:
 		draw_circle(point, 4, GOLD)
+	if threat != Vector2.ZERO:
+		draw_circle(box.position + threat * ratio, 5, Color("ff705a"))
 	draw_circle(box.position + model.flight.position * ratio, 3, Color("66efed"))
-	var text: String = Navigation.REGIONS[model.nearest]
+	var text: String = Navigation.DATA[model.nearest].region
 	if model.arrived():
-		text = Navigation.NAMES[model.nearest] + "  ·  Varış"
+		text = Navigation.DATA[model.nearest].title + "  ·  Varış"
 	var font := ThemeDB.fallback_font
 	draw_string_outline(font, Vector2(24, 40), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 5, Color("162737"))
 	draw_string(font, Vector2(24, 40), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18,  Color("fff2d5"))

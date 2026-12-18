@@ -1,0 +1,17 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/port_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pixel_ports.png" id="2"]
+
+[sub_resource type="AtlasTexture" id="port"]
+atlas = ExtResource("2")
+region = Rect2(128, 0, 64, 64)
+
+[resource]
+script = ExtResource("1")
+title = "Kül Tersanesi"
+region = "Kül Havzası"
+location = Vector2(2130, 300)
+artwork = SubResource("port")
+grain_price = 20
+shipyard = true

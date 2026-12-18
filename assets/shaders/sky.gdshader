@@ -13,7 +13,7 @@ float cloud(vec2 p){
  return noise(p)*.51+noise(p*2.14)*.26+noise(p*4.32)*.14+noise(p*9.1)*.09;
 }
 void fragment(){
- vec2 u=floor(UV*vec2(576,324))/324.;
+ vec2 u=floor(UV*vec2(288,162))/162.;
  vec2 p=u+scroll*.00016;
  float d=distance(p,vec2(.86,.28));
  vec3 sky=mix(vec3(.15,.46,.61),vec3(1.,.81,.57),smoothstep(-.15,.74,u.y));
@@ -31,5 +31,5 @@ void fragment(){
   c+=vec3(.12,.09,.05)*(1.-step(.016,h));
   sky=mix(sky,c,step(0.,h)*(.68+l*.14));
  }
- COLOR=vec4(sky,1.);
+ COLOR=vec4(floor(sky*32.0+.5)/32.0,1.);
 }

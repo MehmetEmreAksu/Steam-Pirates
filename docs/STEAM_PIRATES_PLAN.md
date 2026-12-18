@@ -1,142 +1,88 @@
 # Steam Pirates | Tasarım ve geliştirme planı
 
-**18 Aralık 2026 · Sürüm 0.5 · 3. hafta**  
-Godot 1 Grubu · PC · Godot 4.8 · [Oyun deposu](https://github.com/MehmetEmreAksu/Steam-Pirates)
+**0.11 · 3D modelden yön kareleri** · [Godot projesi](../project.godot) · [Önceki tasarım notları](history/plan-0.5.md)
 
-Her toplantıda önce **Sıradaki deneme** bölümünü okuyun. Deneme bittikten sonra sonucu, sorumluyu ve değişen kararları en alttaki günlüğe ekleyin. Ekip bir öneriyi benimsediğinde durumunu güncelleyin. Yapılacaklar yalnızca oyunda doğrulandıktan sonra işaretlensin.
+Bu dalda geliştirme temeli ortografik 3D dünya. Oyuncu tek düzlemde seyrediyor. main dalında önceki 2D sürüm duruyor. Yükseklik kontrolü kapsam dışında.
 
-## Ortografik harita deneyi · 0.5
+## İnceleme rotası
 
-| Sürüm | Başlangıç | Görev |
-|---|---|---|
-| main | scenes/route.tscn | Katmanlı 2D ana oyun. Mevcut pixel art varlıkları korunur. |
-| prototype/isometric-world | scenes/ortho.tscn | Ayrı Git çalışma ağacında ortografik kamera, üç farklı ada yüksekliği, dönen 3D gemi ve parçacıklarla buhar. |
+1. Günışığı'nda 40 altınla başla. Kırmızı gemiye, mini haritadaki kırmızı noktaya veya **Korsana git** düğmesine tıkla. Yolculukta sağ tık durdurur.
+2. İlk turda sol tıkla hareket çemberinin üst bölümüne git. Sağ tık 1 buhar harcayarak gemiyi imlece döndürür. Borda açısını yakalarsan ayrıca dönüş yapmadan +8 hasar alırsın. Üçüncü tur kilitli atışta kırmızı alanı terk etmeyi dene.
+3. Zaferde 35 altın al. **Seyre dön** ile haritaya geç. Aynı rakiple yeniden savaşabilirsin.
+4. Rüzgâr İskelesi'nde 7 altına aldığın tahılı Kül Tersanesi'nde 20 altına sat. Ambar dört birim. Ticaret tek başına da yükseltmeyi finanse edebilir.
+5. Kül Tersanesi'nde 60 altına kazan al. Yeni parça gövdede görünür. Sonraki karşılaşmada 5/8 yerine 8/10 buharla başla.
+6. Yenilgide Günışığı'na dön. Altın, yük ve kazan korunur. Her karşılaşma tam gövdeyle başlar. Oturum kapanınca ilerleme sıfırlanır.
 
-**2.5D kararı** — Kamera yaklaşık 33° aşağı bakıyor. Perspektif küçülmesi yok. Oynanışta iki koordinat var. Haritadaki (x, y), 3D sahnede (x / 42, 0, y / 42) noktasına dönüşür. Ada yüzeyine tıklama adanın yüksekliğinde hesaplanır. Diğer tıklamalar sabit uçuş düzlemine düşer. Uçuş yüksekliğini oyuncu kontrol etmez.
+## Savaş kuralları
 
-### Sorumluluklar
+Buhar eylem puanıdır. Başlangıçta 5/8, yükseltilmiş kazanla 8/10 buhar bulunur. Tur başına bir hareket hakkı var. 150 birime kadar 1, 150 üstünden 300 birime kadar 2 buhar harcanır. Kesikli çizgi ucuz hareketi, dolu dış çizgi erişilebilir sınırı gösterir. Düşmana uzaklık 165–530 birimdir. Doğrusal rota rakibin güvenlik alanından geçemez. Hareket yönü geminin yönü olur. Düşmanın doğrultusu pruvaya göre 60–120 dereceyse borda bonusu uygulanır. 1 buhar harcayarak doğrudan bordaya dönülebilir. Bonus tur sonrasında açı korundukça devam eder.
 
-- scripts/world/flight.gd hız, hedef ve harita sınırlarını yönetir.
-- scripts/world/navigation.gd liman konumları, yaklaşma noktası, varış ve bölge seçimini tutar. Sahne düğümlerine erişmez.
-- scripts/ui/route_hud.gd mini harita seçimini sinyalle bildirir. Aynı tıklamanın dünyaya geçmesini engeller.
-- scripts/world/route.gd 2D girdi ile görünümü bağlar. landscape.gd arka plan ve adaları, ship_view.gd gemi ve buharı çizer.
-- Deneme dalında scripts/ortho/chart.gd ekran koordinatlarını dönüştürür. airship.gd ve island.gd modelleri, geometry.gd temel şekilleri üretir. Model ve renkler geçicidir.
-
-### Sekiz haftalık kapsam
-
-Dördüncü haftada savaş kurallarını iki koordinatla geliştir. Önce aynı rota üzerinde iki sürümde hedef seçimini, dönüşü ve geminin adalar önünde okunmasını karşılaştır. En fazla bir geliştirme günü ayır. 3D görünüm seçilirse yalnızca o görünümü sürdür. Karar gecikirse 2D ile devam et. Altıncı hafta hedefi değişmedi.
-
-Görünümü daha sonra değiştirmek kamera, efektler, varlıklar ve ekran seçimi için yeniden çalışma gerektirir. Gerçek irtifa eklemek ayrıca rota bulma, çarpışma, düşman kararları, menzil ve kayıt biçimini etkiler. İlk demoda irtifa görsel kalır. Adalar engel oluşturmaz. 3D denemede gemi adaların içinden geçebilir. 3D bulut hacimleri ve serbest irtifa uygulanmadı.
-
-**Doğrulama** — tests/flight_test.gd ve tests/navigation_test.gd ortak uçuş ve varış senaryolarını kapsar. Deneme dalında tests/chart_test.gd üç ada, serbest tıklama, sağ tık ve mini haritayı sınar. tests/preview.gd iki bölgeyi görüntüler. Savaş ve ticaret yeni haritaya henüz bağlanmadı.
-
-
-## İlk oynanabilir deneme | Gökyüzü rotası
-
-[Godot projesi](../project.godot) artık Steam-Pirates deposunda. Ana sahne [route.tscn](../scenes/route.tscn). Mehmet yazılımı ve genel incelemeyi üstleniyor, görsel tasarıma da destek verebilir.
-
-- [x] Serbest uçuş, fareyle rota değiştirme, sağ tıkla durma, küçük harita ve bölgesel ışık geçişi.
-- [ ] Günışığı Limanı → Rüzgâr İskelesi → Kül Tersanesi rotasını dene. Varış ve yön değişimi okunuyor mu? Adalar şimdilik geçilebilir.
-- [ ] Görsel değerlendirmeden sonra grafik ekibinden önce Rüzgâr İskelesi için yel değirmenli bir siluet iste. Şu anda başlangıç limanı çizimi tekrar kullanılıyor. Gemi iki yöne bakıyor. Sekiz yön ve görünür yükseltmeler sonraki işler.
-
-## Sıradaki deneme | 20 Aralık Pazar
-
-**Bir turda hem manevra yapıp hem ateş edebilmek, buharı harcamaya değer bir karar yaratıyor mu?** Önce kâğıtta iki kişiyle deneyin. Biri korsanın niyetini açıklasın, diğeri kaptan olsun. Aynı karşılaşmayı önce sabit mesafede, sonra serbest konum seçimiyle oynayın. Oyuncunun hangi turda neden karar değiştirdiğini kaydedin.
-
-- [ ] İki sürümde kalan canı, tur sayısını ve kullanılmayan komutları yazın.
-- [ ] Oyuncu, menzil değişince beklenen hasarın nasıl değişeceğini tahmin edebiliyor mu?
-- [ ] Her tur aynı manevra kazanıyorsa maliyeti veya düşman davranışını değiştirin. Hareket kararları etkilemiyorsa ilk sürümden çıkarın.
-- [ ] Görsel deneme için aynı ada ve gemiyi küçük harita ölçeğinde ve savaş yakınlığında karşılaştırın.
-
-## Tasarım kararları
-
-| Konu | Durum | Karar veya aday |
-|---|---|---|
-| Ana döngü | GDD hedefi | Seyahat → ticaret veya savaş → gelir → gemi geliştirme → boss |
-| Ticaret | Kullanıcı tercihi | Her adanın ürün fiyatı sabit. Kargo kapasitesi sınırlı. |
-| Seyahat | İlk tercih | Sol tıkla hedef belirle, yeni tıkla rotayı değiştir, hedefte dur. |
-| Savaş | GDD hedefi | Sıra tabanlı saldırı ve savunma. İlk karşılaşma bire bir. |
-| Buhar | Benimsenen fikir | Silah, savunma ve motor ortak kaynağı kullanır. Sayılar denenecek. |
-| Görsel yön | Teknik tercih | Katmanlı 2D ana sürüm ile ortografik deneme karşılaştırılacak. |
-| Savaş sunumu | İlk deneme | Haritada serbest konum seçimi. Haritayı durdur, iki gemiye yaklaş, arayüzü aç. Mevcut yandan görünümü yedekte tut. |
-| İlerleme | Kararlaştırıldı | Altıncı haftada tek gemi ve görünür yükseltmeler. İkinci gövde demo sonrasında değerlendirilecek. |
-| Yenilgi | Açık | Öneri olarak son limana dön, gövdeyi onar, kalıcı geliştirmeleri koru. |
-
-## Savaş deneyi
-
-Başlangıçta oyuncu 60 can, korsan 60 can, mesafe orta, oyuncu 5/8 buhar. İlk turdan sonra her tur başında 3 buhar yenilenir. Aşağıdaki sayılar yalnızca deneme içindir.
-
-1. Korsan sıradaki atışını ve tehlikeli atış alanını haritada gösterir. Üç menzilde vereceği hasar görünür.
-2. Kaptan isterse 2 buhar karşılığında hareket çemberi içinde geçerli herhangi bir noktayı fareyle seçer. Yerinde kalmak ve önizleme ücretsizdir.
-3. Kaptan tek ana komut seçer. Manevra ve komutun toplam maliyeti mevcut buharı aşamaz.
-4. Onayla birlikte gemi seçilen noktaya gider, mesafe güncellenir ve oyuncu komutu uygulanır. Korsan batmışsa ateş edemez. Aksi hâlde yeni mesafeden karşılık verir.
-5. Zafer veya yenilgi varsa karşılaşma bir kez sonuçlanır. Aksi hâlde yeni tura geçilir. Savunma yalnızca o tur sürer.
-
-| Komut | Buhar | Yakın | Orta | Uzak |
+| Komut | Buhar | Yakın (<215) | Orta (<315) | Uzak |
 |---|---:|---:|---:|---:|
-| Saçma topu | 3 | 24 | 12 | 4 |
-| Standart top | 2 | 12 | 14 | 10 |
-| Uzun namlulu top | 4 | 6 | 16 | 22 |
-| Savunma | 1 | Gelen hasarı 12 azaltır | Aynı | Aynı |
-| Kazanı besle | 0 | 2 buhar ekler | Aynı | Aynı |
+| Saçma | 3 | 24 | 12 | 4 |
+| Standart | 2 | 12 | 14 | 10 |
+| Uzun namlu | 4 | 6 | 16 | 22 |
+| Savunma | 0 | Gelen hasarı 12 azaltır | Aynı | Aynı |
 
-Korsan sırasıyla saçma (24/12/4), uzun namlu (6/16/22) ve normal top (12/14/10) kullanır. Üç turdan sonra dizi tekrarlanır. Bu sıra iki denemeyi karşılaştırmayı kolaylaştırır.
+Tablo temel hasarı gösterir. Önce atıcının borda bonusu eklenir. Ardından hedefin pruvasından gelen isabet 4 azalır, yandan gelen değişmez, kıçtan gelen 8 artar. Bu bölgeler her iki gemi için de geçerli. Uzun namlu pruva korumasını deler. Örneğin orta menzilde standart top ile pruvaya 10, yan tarafa 14, kıça 22 vurulur. Kendi bordan açıksa bu değerlere 8 eklenir. Korsan atışlarına ek borda bonusu uygulanmaz.
 
-**Örnek ilk tur** — Ortada kalıp standart top kullanırsan 14 vurur, 12 alır ve 3 buhar saklarsın. Uzaklaşıp standart top kullanırsan 10 vurur, 4 alır ve 1 buhar saklarsın. Sonraki tur korsan uzun namluya geçeceği için uzakta kalmanın riski artar.
+Korsan karşı ateşten sonra sıradaki atışını hazırlamak için en fazla 155 birim gider. Saçma için 215 altına gelir, uzun namlu için en az 315 birim uzaklık arar, kilitli atış öncesi kıça geçmeyi dener. Tercih edilen menzildeyse veya geçerli daha iyi rota yoksa yerini korur. Kırmızı rota mevcut konum ve açıya bağlıdır. Oyuncu manevra yapınca yeniden hesaplanır.
 
-### Serbest manevra nasıl çalışır?
+Başlangıçtaki ateş hattına dik yönde en az 150 birim yer değiştirirsen takipli atışın hasarı 6 azalır. Kilitli atış kendi kırmızı alanını kullanır. Fare önizlemesinde mevcut buharla kullanılamayacak silahlar çizgiyle gösterilir. Konum seçimi hasarı ödeme öncesinde gösterir.
 
-- Savaş başlayınca seyahat hedefi silinir. Diğer korsanlar durur. Kamera iki gemiyi ve hareket alanını çerçeveler. Savaşan gemiler dünya konumlarını korur.
-- Kâğıtta 1 cm oyunda 40 dünya birimini temsil etsin. Gemiler 4 cm arayla başlasın. Oyuncu her tur kendi çevresinde 3 cm yarıçaplı bir dairenin içinde herhangi bir noktayı seçebilir. Izgara yoktur.
-- Yakın, orta ve uzak yalnızca hasar hesaplama aralıklarıdır. Yeni noktadan düşmana mesafe 3 cm veya daha azsa yakın, 6 cm veya daha azsa orta, 9 cm veya daha azsa uzak sayılır. İlk testte 9 cm dışına çıkılamaz.
-- Harita sınırını aşan, başka bir gemiyle çakışan veya adanın içinden geçen düz rotalar seçilemez. Fare hareket ettikçe hayalet gemi, buhar bedeli ve beklenen hasar gösterilir. Sağ tık seçimi iptal eder.
-- Yönü anlamlı kılmak için korsanın her üçüncü atışı turun başındaki oyuncu konumuna kilitlenen 2 cm genişliğinde bir şerit olsun. Şeridin dışına çıkmak atışı boşa çıkarır. Diğer iki atış gemiyi takip eder. Böylece her tur yana kaçmak çözüm olmaz.
-- Savaş bittiğinde oyuncu son konumundan seyahate devam eder. Yeni rota vermeden hareket başlamaz. İlk denemede korsan sabit kalır. Sürekli uzak durarak kazanmak mümkünse korsana yaklaşma hamlesi eklemeyi deneyin.
+Atış veya savunma turu bitirir. Önce oyuncu ateş eder. Batan düşman ateş etmez. Sıradaki tur 3 buhar yenilenir. Korsan saçma, uzun namlu ve kilitli atışı tekrarlar. Kilitli atış turun başındaki 64 birim yarıçaplı alana 26 temel hasar verir.
 
-## Görsel deneme ve Blender
+## Kodun sınırları
 
-İlk sürümde dünya Node2D olarak kalır. Tıklanan hedefe doğru gemi yumuşakça yönelir, hızlanır ve varırken yavaşlar. Hareket açısı süreklidir. Sadece görsel en yakın sekiz yönden birine yuvarlanır. Mevcut 2D haritada uzak bulutlar, adalar ve öndeki sis farklı hızlarda kayar. Ada altındaki gölge, geminin hafif salınımı ve önden geçen ince bulutlar yüksekliği hissettirir. Gemi gövdesini ekranda düz bir resim gibi döndürmek yerine yönüne uygun kareyi göster.
-
-| Deneme | Üretim yolu | Karar ölçütü |
+| Alan | Dosya | Sorumluluk |
 |---|---|---|
-| Katmanlı 2D | Mevcut çizimle ölçeği dene, ardından sekiz yönü kontrol et | Tıklanan yön anlaşılır mı, yakınlaşınca pikseller tutarlı mı? |
-| Blender → sprite | Tek özgün model, sabit ortografik kamera, eşit açılarda saydam kareler, ortak merkez | 16 yönlü dönüş belirgin iyileşiyor mu? Yükseltmeler yeniden üretilebiliyor mu? |
-| Canlı 3D gemi | 2D haritada ayrı bir SubViewport içinde tek modeli çiz | Akıcı dönüş ve hareketli parçalar ek kurulum maliyetine değiyor mu? |
+| Oturum | scripts/core/session.gd | Seyir → savaş → sonuç → seyir, tek seferlik ödül |
+| Ekonomi | scripts/core/voyage_state.gd | Ambar, alım satım, kazan ve bakiye |
+| Savaş | scripts/combat/skirmish.gd | Buhar, tur, konum ve düşman niyeti |
+| Balistik | scripts/combat/ballistics.gd | Menzil, açı, pruva koruması ve hasar hesabı |
+| Oynatım | scripts/ortho/battle_animation.gd | Komutu bir kez uygular, hareketi ve karşı ateşi sırayla gösterir. Animasyon boyunca yeni komut kabul etmez. |
+| Dünya | scripts/world/navigation.gd, flight.gd | Hedef, varış ve hareket |
+| Limanlar | data/ports/*.tres | İsim, konum, fiyat, tersane ve görsel |
+| Sunum | scripts/ortho/ | Kamera, ada sprite'ı, gemi, egzoz ve sahne bağlantıları |
+| Arayüz | scripts/ui/ | Mini harita, komutlar ve manevra önizlemesi |
 
-Blender modeli seçilirse kaynak model ve üretim betiği saklanır. Her açıda aynı kamera, ışık, ölçek ve merkez kullanılır. Yeni gövde ve parçalar aynı işlemle tekrar üretilebilir.
+### Görsel üretim · 0.11
 
-## Adalar, ticaret ve ilerleme
+Adalar 64×64 piksel çizim olarak kalır. Gemi görselleri tam 3D modelden çevrimdışı üretilir. Oyun sırasında yalnızca yöne karşılık gelen 2D kare görüntülenir.
 
-Önerilen ilk rota üç adadan oluşur. Fiyatlar örnektir. Başlangıçta 40 para ve 4 kargo yeri verilir. Aynı adada alış ve satış fiyatı eşittir.
+| Aşama | Uygulama |
+|---|---|
+| Model | tools/ship_rig.gd içinde kabinli gövde, balon, pervane ve kazan aynı köke bağlıdır. Yan pencereler 48 pikselde okunması için genişletildi. |
+| Kamera | atlas_layout.gd içindeki VIEW_OFFSET oyun ve üretim kamerasında ortaktır. Her derece için model Y ekseninde döner. |
+| Render | Her varyant ve açı için 192×192 piksel alınır. İki yarılama ile 48×48 elde edilir. Son adımda ortak 20 renk ve saydamlık uygulanır. Kırpılmayı önlemek için çekim ölçeği %94. |
+| Atlas | pixel_courier.png, pixel_boiler.png, pixel_raider.png. Her biri 20×18 kare. 0° sağ, 90° aşağı, 180° sol, 270° yukarı. |
+| Oynatım | Fizik ve açı sürekli. Gösterilen kare en yakın dereceye yuvarlanır. Salınım ve buhar canlıdır, pervane karede sabittir. |
 
-| Ada | Kömür | Gıda | Makine | Kimlik |
-|---|---:|---:|---:|---|
-| Maden iskelesi | 8 | 18 | 26 | Ucuz yakıt |
-| Bahçe adası | 16 | 7 | 30 | Gıda üretimi |
-| Tersane | 20 | 15 | 14 | Gemi ustası |
+Gemi üretimi grafik destekli Godot gerektirir. Proje kökünde `godot --script tools/bake_ships.gd --disable-vsync` ve ardından `godot --headless --import` çalıştırılır. Ada üretimi için `godot --headless --script tools/pixel/build.gd` yalnızca pixel_ports.png dosyasını yazar. Önceki 2D gemi çizim betiği üretim zincirinden çıkarıldı.
 
-**İlk hedef** — Madenden 4 kömür alıp tersanede satmak 48 para kazandırır. Dördüncü kömür teslim edilince usta yeni kazanı satışa açar. 60 paraya alınan kazan buhar kapasitesini 8'den 10'a çıkarır. Gemide ikinci bir baca görünür. Denemede kapasiteye hiç ulaşılmıyorsa yükseltmenin etkisini değiştirin.
+- tests/heading_preview.gd, .godot/headings.png dosyasına 45° aralıklı sekiz yönü yerleştirir. Yan pencereler baş ve kıç açılarında görünmemeli.
+- tests/pixel_art_test.gd paleti, tests/sprite_test.gd yönleri, kırpılmayı ve pencere görünürlüğünü denetler.
+- scripts/combat/maneuver.gd menzil, maliyet, rota güvenliği ve korsan kararlarını paylaşır. tests/maneuver_test.gd sınır ve niyet davranışını, tests/sprite_test.gd üç atlasın 1080 karesini doğrular.
 
-Teslimat sayacı ilk demo için isteğe bağlıdır. Adanın ihtiyacını karşılamak hizmet açar. Fetih sistemi gerektirmez. İkinci gemi eklenirse geniş ambarlı yük gemisi ile güçlü kazanlı savaş gemisi farklı oyun tarzları sunabilir.
+## Sıradaki iş
 
-## Teknik sınırlar ve dosya düzeni
+1. Oyun testi yap. Saçma, standart ve uzun namluyla aynı savaşı tekrar et. Pruva korumasının, kıça geçmenin ve borda açmanın hangi turda karar değiştirdiğini kaydet.
+2. İkinci düşman davranışını ve yeni ada verilerini dene. Savaş dengesi ile menzil önizlemesini test et.
+3. Arayüzü düzenle. Rüzgâr İskelesi yakınında sol üst göstergelerin arkasına giren korsanın okunabilirliğini kontrol et.
 
-Eski prototip **624f599** (voyage.tscn). Harita klavye ile hareket ediyor. Pazar ve savaş ayrı sahneler olarak haritanın üzerine açılıyor. Mevcut duel.gd savaş hesabını sahneden ayırıyor, ancak metin de üretiyor. Aşağıdakiler hedef düzeni gösterir.
+## Doğrulama ve sıradaki karar
 
-| Sorumluluk | Önerilen yer | Sınır |
-|---|---|---|
-| Seyahat ve kamera | scripts/world/, scenes/world/ | Hedef ve kamera hareketini yönetir. Hasar hesaplamaz. |
-| Tur kuralları | scripts/combat/ | Durum ve komuttan sayısal sonuç üretir. Kamera ve butonları bilmez. |
-| Savaş görünümü | scenes/combat/, scripts/ui/ | Önizleme, rapor, animasyon. Gerçek tur ile aynı hesaplamayı kullanır. |
-| Ticaret | scripts/economy/ | Para, miktar ve kapasiteyi doğrulayıp tek işlemde günceller. |
-| Tanımlar | data/ships/, data/islands/, data/weapons/ | Godot Resource dosyalarıyla sabit değerleri saklar. |
-| Oturum | scripts/core/ | Güncel can, para, kargo, yükseltmeler ve açılan hizmetleri saklar. |
-| Görseller ve ses | assets/sprites/, assets/audio/ | Paylaşılan kaynaklar. Mevcut art/ yollarını topluca taşımayın. |
-| Testler | tests/ | Tur, ticaret, sahneye giriş ve dönüş senaryoları. |
+- [x] tests/rules_test.gd yön ve pruva delme hesabını, tests/loop_test.gd sağ tık ve animasyon sırasında mükerrer komut engelini sınar. Animasyon içeren testte --fixed-fps 60 --quit-after 380 kullan.
 
-Dosyalar ve fonksiyonlar snake_case, sınıflar ve düğümler PascalCase, sabitler UPPER_SNAKE_CASE. GDScript'te açık tipler tercih edilir. Yeni klasörler ilk dosyalarıyla birlikte oluşturulur. Taşımaları küçük değişikliklerle yapın ve sahne bağlantılarını doğrulayın.
+- [x] tests/loop_test.gd gerçek düğme olaylarıyla savaş, tek ödül, ticaret, kazan, yenilgi ve dönüşü sınar.
+- [x] tests/chart_test.gd, navigation_test.gd ve flight_test.gd seyri sınar.
+- [ ] Kullanıcı testi yap. Üç karşılaşmada aynı taktik baskın mı? Dönüş ile hareket arasındaki seçim anlaşılır mı?
+- [ ] Korsana ikinci davranış ve boss zaferi ekle. Şimdilik tek taktik davranışlı düşman anında tekrar oynanabilir.
+- [ ] Adaların içinden geçişi çöz. Savaşta manevra animasyonlu. Rotada engel hesabı yok. Ada içleri ertelendi. Yeni sanat üretiminden önce oynanış geri bildirimini değerlendir.
 
 ## Haftalık teslimler
+
+Orijinal ekip planıdır. Tarihler kulübün güncel duyurusuyla doğrulanmadı. Hedef ile tamamlanan iş ayrı değerlendirilir.
 
 | Hafta | Tarih | Oynanabilir kabul ölçütü |
 |---|---|---|
@@ -149,23 +95,20 @@ Dosyalar ve fonksiyonlar snake_case, sınıflar ve düğümler PascalCase, sabit
 
 Tarihler 3. haftanın 20 Aralık 2026 Pazar günü bittiği ve haftaların kesintisiz ilerlediği varsayımına dayanır. Gecikme olursa önce ikinci gövdeyi, teslimat sayacını ve canlı 3D denemesini erteleyin. Mevcut savaş ekranı kullanılabilir.
 
-## Kontrol listesi
-
-- [ ] Arayüze tıklamak gemiye rota vermez. Savaş bitince eski hedefe kendiliğinden gitmez.
-- [ ] Yetersiz buharla komut onaylanmaz. Önizleme durumu değiştirmez. Hasar sıfırın altına düşmez.
-- [ ] Batan korsan karşılık vermez. Ödül tek kez alınır. Savaş sırasında Esc ile sonuç atlanamaz.
-- [ ] Para veya yer yetmezse envanter ve bakiye birlikte korunur.
-- [ ] Aynı gövde tanımını kullanan iki gemiden biri hasar aldığında diğeri etkilenmez.
-- [ ] Mevcut duel_test.gd, visits_test.gd ve voyage_test.gd yeni davranışa göre gözden geçirilir ve çalıştırılır.
-
 ## Karar günlüğü
 
-| Tarih | Karar veya deneme | Gerekçe ve sonuç | Sorumlu |
-|---|---|---|---|
-| 18.12.2026 | İlk taslak | Buhar ve basit ticaret öne çıktı. Görsel yöntem, manevra ve gövde sayısı açık. | Ekipte belirlenecek |
-| 18.12.2026 | Serbest manevra, tek gemi ve görünür yükseltme seçildi | Üç menzil yalnızca hasar hesabında kullanılır. İlk görsel deneme katmanlı 2D olacak. | Tasarım |
+- 0.5 — Seyir ve görünüm ayrıldı. Ortografik deneme ayrı çalışma ağacına taşındı.
+- 0.6 — Üç ada, tek gemi, ortak buhar bütçesi ve borda açısıyla oynanabilir döngü kuruldu. Tek ürün ve tek yükseltme denge testi için seçildi.
 
-| 18.12.2026 | Harita ve uçuş testleri ana depoya taşındı | Yeni başlangıç sahnesi route.tscn. Önceki sahneler depoda korunuyor. | Yazılım |
-| 0.5 | Seyir kuralları görünümden ayrıldı. Ortografik deneme ayrı dalda. | Her iki sürümde aynı hedef ve varış kuralları kullanılıyor. | Yazılım |
 
-Bir sonraki toplantıda aktif yazılımcıları, görsel üretim sorumlusunu ve her teslimin sahibini kaydedin.
+- 0.7 — Ada görünümü ve gemi modeli ayrıldı. Görsel değişiklikler seyir ve savaş kurallarını değiştirmiyor.
+
+
+- 0.8 — Ortografik savaşta hareket, serbest dönüş, yönlü hasar, korsan manevrası ve sıralı atış animasyonları eklendi. Ada içleri ve kapsamlı arayüz düzeni sonraya bırakıldı.
+
+
+- 0.9 — Oyun sırasında 3D gemi çizimi yerine 360 yönlü karelere geçildi. Menzil 120'den 300'e çıktı. Kısa adım, yanal kaçış ve öngörülebilir korsan rotası eklendi.
+
+
+- 0.10 — Adalar ve gemiler yeni düşük çözünürlüklü piksel ızgaralarında baştan çizildi. Gökyüzü aynı ölçeğe uyarlandı. Savaş testi ve denge geri bildirimi bekleniyor.
+- 0.11 — Sabit görünen kamara düzeltildi. Tüm varyantlarda 3D model renderı kullanılıyor. Adalar ve savaş kuralları değişmedi.

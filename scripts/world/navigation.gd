@@ -1,9 +1,12 @@
 extends RefCounted
 
 const Flight = preload("res://scripts/world/flight.gd")
-const PORTS := [Vector2(260, 298), Vector2(1190, 650), Vector2(2130, 300)]
-const NAMES := ["Günışığı Limanı", "Rüzgâr İskelesi", "Kül Tersanesi"]
-const REGIONS := ["Şafak Adaları", "Rüzgâr Geçidi", "Kül Havzası"]
+const DATA := [
+	preload("res://data/ports/dawn.tres"),
+	preload("res://data/ports/wind.tres"),
+	preload("res://data/ports/ash.tres")
+]
+static var PORTS := DATA.map(func(port): return port.location)
 const PORT_RADIUS := 145.0
 const ARRIVAL_RADIUS := 224.0
 
